@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Canteen - Digital Ordering System</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #ec4899;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #1e293b;
+            --light: #f8fafc;
+            --gray: #64748b;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 10px;
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Modern Header */
+        .header {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(10px);
+            padding: 25px 30px;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+        }
+
+        .header-text h1 {
+            font-size: 28px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+        }
+
+        .header-text p {
+            color: var(--gray);
+            font-size: 14px;
+            margin-top: 2px;
+        }
+
+        .live-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(16, 185, 129, 0.1);
+            border-radius: 50px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--success);
+        }
+
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.2); }
+        }
+
+        /* Modern Tab Navigation */
+        .tab-nav {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 15px;
+            padding: 8px;
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 14px 20px;
+            border: none;
+            background: transparent;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--gray);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+            transform: translateY(-2px);
+        }
+
+        /* Content Area */
+        .content {
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .view {
+            display: none;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        /* Special Banner */
+        .special-banner {
+            background: linear-gradient(135deg, #ff6b6b 0%, #feca57 100%);
+            padding: 30px;
+            border-radius: 20px;
+            margin-bottom: 25px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(255, 107, 107, 0.3);
+        }
+
+        .special-banner::before {
+            content: '⭐';
+            position: absolute;
+            font-size: 150px;
+            right: -20px;
+            top: -40px;
+            opacity: 0.2;
+        }
+
+        .special-banner h2 {
+            color: white;
+            font-size: 26px;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .special-banner p {
+            color: rgba(255, 255, 255, 0.95);
+            font-size: 14px;
+        }
+
+        /* Menu Section */
+        .menu-section {
+            background: rgba(255, 255, 255, 0.98);
+            padding: 25px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--light);
+        }
+
+        .section-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .section-header h3 {
+            font-size: 20px;
+            color: var(--dark);
+            font-weight: 600;
+        }
+
+        /* Menu Grid */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        /* Food Card */
+        .food-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            position: relative;
+            border: 2px solid transparent;
+        }
+
+        .food-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 30px rgba(99, 102, 241, 0.2);
+        }
+
+        .food-card.selected {
+            border-color: var(--primary);
+            background: linear-gradient(to bottom, rgba(99, 102, 241, 0.05), white);
+        }
+
+        .food-card.selected::before {
+            content: '✓';
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 30px;
+            height: 30px;
+            background: var(--success);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            z-index: 1;
+        }
+
+        .food-image {
+            width: 100%;
+            height: 160px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+        }
+
+        .food-info {
+            padding: 20px;
+        }
+
+        .food-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 8px;
+        }
+
+        .food-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .food-price {
+            font-size: 22px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .veg-indicator {
+            width: 18px;
+            height: 18px;
+            border: 2px solid var(--success);
+            border-radius: 3px;
+            position: relative;
+        }
+
+        .veg-indicator::after {
+            content: '';
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: var(--light);
+            padding: 8px 12px;
+            border-radius: 10px;
+            justify-content: center;
+        }
+
+        .qty-btn {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            font-weight: 600;
+        }
+
+        .qty-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .qty-btn:active {
+            transform: scale(0.95);
+        }
+
+        .qty-display {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--dark);
+            min-width: 40px;
+            text-align: center;
+        }
+
+        /* Floating Cart */
+        .floating-cart {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 20px);
+            max-width: 500px;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s;
+            z-index: 100;
+        }
+
+        .cart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .cart-header h3 {
+            font-size: 18px;
+            color: var(--dark);
+        }
+
+        .cart-count {
+            background: var(--primary);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .cart-items {
+            max-height: 150px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--light);
+            font-size: 14px;
+        }
+
+        .cart-item:last-child {
+            border-bottom: none;
+        }
+
+        .cart-total {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 15px;
+            border-top: 2px solid var(--light);
+            margin-bottom: 15px;
+        }
+
+        .total-label {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .total-amount {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .checkout-btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+        }
+
+        .checkout-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.5);
+        }
+
+        .checkout-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .empty-cart {
+            text-align: center;
+            padding: 20px;
+            color: var(--gray);
+        }
+
+        /* Admin Panel */
+        .admin-section {
+            background: rgba(255, 255, 255, 0.98);
+            padding: 30px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .form-card {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.05), rgba(236, 72, 153, 0.05));
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border: 2px solid rgba(99, 102, 241, 0.1);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .form-control {
+            padding: 12px 16px;
+            border: 2px solid var(--light);
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: 'Poppins', sans-serif;
+            transition: all 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .admin-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .admin-item {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 2px solid var(--light);
+            transition: all 0.3s;
+        }
+
+        .admin-item:hover {
+            border-color: var(--primary);
+            transform: translateX(5px);
+        }
+
+        .item-details {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .item-emoji {
+            font-size: 30px;
+        }
+
+        .item-info h4 {
+            font-size: 16px;
+            color: var(--dark);
+            margin-bottom: 4px;
+        }
+
+        .item-info p {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .delete-btn {
+            padding: 10px 20px;
+            border: none;
+            background: var(--danger);
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .delete-btn:hover {
+            background: #dc2626;
+            transform: scale(1.05);
+        }
+
+        /* Payment Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            animation: fadeIn 0.3s;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 25px;
+            padding: 40px;
+            max-width: 450px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .modal h2 {
+            font-size: 24px;
+            margin-bottom: 25px;
+            text-align: center;
+            color: var(--dark);
+        }
+
+        .payment-options {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .payment-option {
+            padding: 20px;
+            border: 2px solid var(--light);
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .payment-option:hover {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.05);
+            transform: translateX(5px);
+        }
+
+        .payment-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .payment-info h4 {
+            font-size: 16px;
+            color: var(--dark);
+            margin-bottom: 4px;
+        }
+
+        .payment-info p {
+            font-size: 12px;
+            color: var(--gray);
+        }
+
+        .success-modal {
+            text-align: center;
+        }
+
+        .success-icon {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, var(--success), #059669);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 50px;
+            margin: 0 auto 25px;
+            animation: scaleIn 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes scaleIn {
+            from { transform: scale(0); }
+            to { transform: scale(1); }
+        }
+
+        .order-number {
+            background: var(--light);
+            padding: 15px;
+            border-radius: 12px;
+            margin: 20px 0;
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .menu-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .floating-cart {
+                width: calc(100% - 20px);
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Animations */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .floating {
+            animation: float 3s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-content">
+                <div class="logo-section">
+                    <div class="logo floating">🍽️</div>
+                    <div class="header-text">
+                        <h1>Smart Canteen</h1>
+                        <p>Order food in seconds, Skip the queue!</p>
+                    </div>
+                </div>
+                <div class="live-indicator">
+                    <span class="live-dot"></span>
+                    <span>Live Now</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab Navigation -->
+        <div class="tab-nav">
+            <button class="tab-btn active" onclick="switchTab('order')">
+                🛍️ Order Food
+            </button>
+            <button class="tab-btn" onclick="switchTab('admin')">
+                ⚙️ Manage Menu
+            </button>
+        </div>
+
+        <!-- Order View -->
+        <div id="orderView" class="view active">
+            <div class="content">
+                <!-- Special Banner -->
+                <div class="special-banner">
+                    <h2>⭐ Today's Chef Special</h2>
+                    <p>Fresh, delicious, and made with love just for you!</p>
+                </div>
+
+                <div id="specialSection"></div>
+
+                <!-- Regular Menu -->
+                <div class="menu-section">
+                    <div class="section-header">
+                        <div class="section-icon">🍔</div>
+                        <h3>Regular Menu</h3>
+                    </div>
+                    <div class="menu-grid" id="regularMenu"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin View -->
+        <div id="adminView" class="view">
+            <div class="admin-section">
+                <div class="form-card">
+                    <h3 style="margin-bottom: 20px; color: var(--dark);">➕ Add New Item</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Item Name</label>
+                            <input type="text" class="form-control" id="itemName" placeholder="e.g., Veg Biryani">
+                        </div>
+                        <div class="form-group">
+                            <label>Price (₹)</label>
+                            <input type="number" class="form-control" id="itemPrice" placeholder="e.g., 80">
+                        </div>
+                        <div class="form-group">
+                            <label>Emoji</label>
+                            <input type="text" class="form-control" id="itemEmoji" placeholder="e.g., 🍛" maxlength="2">
+                        </div>
+                        <div class="form-group">
+                            <label>Category</label>
+                            <select class="form-control" id="itemCategory">
+                                <option value="regular">Regular Item</option>
+                                <option value="special">Today's Special</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button class="checkout-btn" onclick="addItem()">Add Item to Menu</button>
+                </div>
+
+                <h3 style="margin-bottom: 15px; color: var(--dark);">⭐ Today's Specials</h3>
+                <div class="admin-list" id="adminSpecials"></div>
+
+                <h3 style="margin: 30px 0 15px 0; color: var(--dark);">🍔 Regular Items</h3>
+                <div class="admin-list" id="adminRegular"></div>
+            </div>
+        </div>
+
+        <!-- Floating Cart -->
+        <div class="floating-cart" id="floatingCart" style="display: none;">
+            <div class="cart-header">
+                <h3>🛒 Your Order</h3>
+                <span class="cart-count" id="cartCount">0 items</span>
+            </div>
+            <div class="cart-items" id="cartItems"></div>
+            <div class="cart-total">
+                <span class="total-label">Total Amount</span>
+                <span class="total-amount" id="totalAmount">₹0</span>
+            </div>
+            <button class="checkout-btn" id="checkoutBtn" onclick="openPaymentModal()">
+                Proceed to Payment 🚀
+            </button>
+        </div>
+    </div>
+
+    <!-- Payment Modal -->
+    <div class="modal-overlay" id="paymentModal">
+        <div class="modal">
+            <div id="paymentContent">
+                <h2>💳 Select Payment Method</h2>
+                <div class="payment-options">
+                    <div class="payment-option" onclick="processPayment('UPI')">
+                        <div class="payment-icon">📱</div>
+                        <div class="payment-info">
+                            <h4>UPI Payment</h4>
+                            <p>Google Pay, PhonePe, Paytm</p>
+                        </div>
+                    </div>
+                    <div class="payment-option" onclick="processPayment('Card')">
+                        <div class="payment-icon">💳</div>
+                        <div class="payment-info">
+                            <h4>Card Payment</h4>
+                            <p>Credit / Debit Card</p>
+                        </div>
+                    </div>
+                    <div class="payment-option" onclick="processPayment('Wallet')">
+                        <div class="payment-icon">👛</div>
+                        <div class="payment-info">
+                            <h4>Digital Wallet</h4>
+                            <p>Paytm, Amazon Pay</p>
+                        </div>
+                    </div>
+                </div>
+                <button class="checkout-btn" style="background: var(--gray);" onclick="closeModal()">
+                    Cancel
+                </button>
+            </div>
+            <div id="successContent" class="success-modal" style="display: none;">
+                <div class="success-icon">✓</div>
+                <h2>Order Placed Successfully! 🎉</h2>
+                <p style="color: var(--gray); margin: 15px 0;">Your order will be ready in 15-20 minutes</p>
+                <div class="order-number">
+                    Order #<span id="orderNumber"></span>
+                </div>
+                <p style="color: var(--gray); font-size: 14px; margin-bottom: 20px;">Show this at the counter to collect your order</p>
+                <button class="checkout-btn" onclick="resetOrder()">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initial Data
+        let menuData = {
+            special: [
+                { id: 1, name: 'Paneer Butter Masala', price: 120, emoji: '🍛' },
+                { id: 2, name: 'Chicken Biryani', price: 150, emoji: '🍗' }
+            ],
+            regular: [
+                { id: 3, name: 'Veg Fried Rice', price: 80, emoji: '🍚' },
+                { id: 4, name: 'Masala Dosa', price: 50, emoji: '🥞' },
+                { id: 5, name: 'Idli Sambhar', price: 40, emoji: '🥘' },
+                { id: 6, name: 'Vada Pav', price: 25, emoji: '🍔' },
+                { id: 7, name: 'Samosa', price: 20, emoji: '🥟' },
+                { id: 8, name: 'Chai', price: 15, emoji: '☕' },
+                { id: 9, name: 'Cold Coffee', price: 50, emoji: '🥤' }
+            ]
+        };
+
+        let cart = {};
+        let nextId = 10;
+
+        // Render Menu Items
+        function renderMenu() {
+            // Render Special Items
+            const specialSection = document.getElementById('specialSection');
+            if (menuData.special.length > 0) {
+                specialSection.innerHTML = `
+                    <div class="menu-section">
+                        <div class="menu-grid">
+                            ${menuData.special.map(item => createFoodCard(item)).join('')}
+                        </div>
+                    </div>
+                `;
+            } else {
+                specialSection.innerHTML = '';
+            }
+
+            // Render Regular Items
+            const regularMenu = document.getElementById('regularMenu');
+            regularMenu.innerHTML = menuData.regular.map(item => createFoodCard(item)).join('');
+
+            updateCartUI();
+        }
+
+        function createFoodCard(item) {
+            const qty = cart[item.id] || 0;
+            return `
+                <div class="food-card ${qty > 0 ? 'selected' : ''}" onclick="toggleItem(${item.id})">
+                    <div class="food-image">${item.emoji}</div>
+                    <div class="food-info">
+                        <div class="food-name">${item.name}</div>
+                        <div class="food-meta">
+                            <div class="food-price">₹${item.price}</div>
+                            <div class="veg-indicator"></div>
+                        </div>
+                        <div class="quantity-control" onclick="event.stopPropagation()">
+                            <button class="qty-btn" onclick="updateQty(${item.id}, -1)">−</button>
+                            <span class="qty-display">${qty}</span>
+                            <button class="qty-btn" onclick="updateQty(${item.id}, 1)">+</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleItem(id) {
+            if (!cart[id]) {
+                cart[id] = 1;
+            }
+            renderMenu();
+        }
+
+        function updateQty(id, change) {
+            const currentQty = cart[id] || 0;
+            const newQty = currentQty + change;
+
+            if (newQty <= 0) {
+                delete cart[id];
+            } else {
+                cart[id] = newQty;
+            }
+
+            renderMenu();
+        }
+
+        function updateCartUI() {
+            const floatingCart = document.getElementById('floatingCart');
+            const cartItems = document.getElementById('cartItems');
+            const cartCount = document.getElementById('cartCount');
+            const totalAmount = document.getElementById('totalAmount');
+
+            const allItems = [...menuData.special, ...menuData.regular];
+            let html = '';
+            let total = 0;
+            let itemCount = 0;
+
+            for (let id in cart) {
+                const item = allItems.find(i => i.id == id);
+                if (item) {
+                    const subtotal = item.price * cart[id];
+                    total += subtotal;
+                    itemCount += cart[id];
+                    html += `
+                        <div class="cart-item">
+                            <span>${item.emoji} ${item.name} × ${cart[id]}</span>
+                            <span style="font-weight: 600;">₹${subtotal}</span>
+                        </div>
+                    `;
+                }
+            }
+
+            if (itemCount > 0) {
+                floatingCart.style.display = 'block';
+                cartItems.innerHTML = html;
+                cartCount.textContent = `${itemCount} ${itemCount === 1 ? 'item' : 'items'}`;
+                totalAmount.textContent = `₹${total}`;
+            } else {
+                floatingCart.style.display = 'none';
+            }
+        }
+
+        // Tab Switching
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.view').forEach(view => view.classList.remove('active'));
+
+            if (tab === 'order') {
+                document.querySelectorAll('.tab-btn')[0].classList.add('active');
+                document.getElementById('orderView').classList.add('active');
+            } else {
+                document.querySelectorAll('.tab-btn')[1].classList.add('active');
+                document.getElementById('adminView').classList.add('active');
+                renderAdminPanel();
+            }
+        }
+
+        // Admin Functions
+        function renderAdminPanel() {
+            const adminSpecials = document.getElementById('adminSpecials');
+            const adminRegular = document.getElementById('adminRegular');
+
+            if (menuData.special.length > 0) {
+                adminSpecials.innerHTML = menuData.special.map(item => createAdminItem(item, 'special')).join('');
+            } else {
+                adminSpecials.innerHTML = '<p style="text-align: center; color: var(--gray); padding: 20px;">No special items added yet</p>';
+            }
+
+            adminRegular.innerHTML = menuData.regular.map(item => createAdminItem(item, 'regular')).join('');
+        }
+
+        function createAdminItem(item, category) {
+            return `
+                <div class="admin-item">
+                    <div class="item-details">
+                        <div class="item-emoji">${item.emoji}</div>
+                        <div class="item-info">
+                            <h4>${item.name}</h4>
+                            <p>₹${item.price}</p>
+                        </div>
+                    </div>
+                    <button class="delete-btn" onclick="deleteItem(${item.id}, '${category}')">
+                        🗑️ Delete
+                    </button>
+                </div>
+            `;
+        }
+
+        function addItem() {
+            const name = document.getElementById('itemName').value.trim();
+            const price = parseInt(document.getElementById('itemPrice').value);
+            const emoji = document.getElementById('itemEmoji').value.trim() || '🍽️';
+            const category = document.getElementById('itemCategory').value;
+
+            if (!name || !price) {
+                alert('⚠️ Please fill in item name and price!');
+                return;
+            }
+
+            if (price <= 0) {
+                alert('⚠️ Price must be greater than 0!');
+                return;
+            }
+
+            const newItem = {
+                id: nextId++,
+                name: name,
+                price: price,
+                emoji: emoji
+            };
+
+            menuData[category].push(newItem);
+
+            // Clear form
+            document.getElementById('itemName').value = '';
+            document.getElementById('itemPrice').value = '';
+            document.getElementById('itemEmoji').value = '';
+            document.getElementById('itemCategory').value = 'regular';
+
+            renderAdminPanel();
+            renderMenu();
+
+            // Success feedback
+            showNotification('✅ Item added successfully!');
+        }
+
+        function deleteItem(id, category) {
+            if (confirm('Are you sure you want to delete this item?')) {
+                menuData[category] = menuData[category].filter(item => item.id !== id);
+                if (cart[id]) delete cart[id];
+                renderAdminPanel();
+                renderMenu();
+                showNotification('🗑️ Item deleted successfully!');
+            }
+        }
+
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.textContent = message;
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: white;
+                padding: 15px 25px;
+                border-radius: 10px;
+                box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+                z-index: 2000;
+                font-weight: 600;
+                animation: slideIn 0.3s ease-out;
+            `;
+            document.body.appendChild(notification);
+            setTimeout(() => {
+                notification.style.animation = 'fadeOut 0.3s ease-out';
+                setTimeout(() => notification.remove(), 300);
+            }, 2000);
+        }
+
+        // Payment Functions
+        function openPaymentModal() {
+            document.getElementById('paymentModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('paymentModal').classList.remove('active');
+        }
+
+        function processPayment(method) {
+            // Show loading state
+            document.getElementById('paymentContent').innerHTML = `
+                <div style="text-align: center; padding: 40px;">
+                    <div style="font-size: 50px; margin-bottom: 20px;">⏳</div>
+                    <h3>Processing ${method} Payment...</h3>
+                    <p style="color: var(--gray); margin-top: 10px;">Please wait</p>
+                </div>
+            `;
+
+            // Simulate payment processing
+            setTimeout(() => {
+                const orderNum = Math.floor(100000 + Math.random() * 900000);
+                document.getElementById('orderNumber').textContent = orderNum;
+                document.getElementById('paymentContent').style.display = 'none';
+                document.getElementById('successContent').style.display = 'block';
+            }, 2000);
+        }
+
+        function resetOrder() {
+            cart = {};
+            renderMenu();
+            document.getElementById('paymentModal').classList.remove('active');
+            document.getElementById('paymentContent').style.display = 'block';
+            document.getElementById('successContent').style.display = 'none';
+            
+            // Reset payment content
+            document.getElementById('paymentContent').innerHTML = `
+                <h2>💳 Select Payment Method</h2>
+                <div class="payment-options">
+                    <div class="payment-option" onclick="processPayment('UPI')">
+                        <div class="payment-icon">📱</div>
+                        <div class="payment-info">
+                            <h4>UPI Payment</h4>
+                            <p>Google Pay, PhonePe, Paytm</p>
+                        </div>
+                    </div>
+                    <div class="payment-option" onclick="processPayment('Card')">
+                        <div class="payment-icon">💳</div>
+                        <div class="payment-info">
+                            <h4>Card Payment</h4>
+                            <p>Credit / Debit Card</p>
+                        </div>
+                    </div>
+                    <div class="payment-option" onclick="processPayment('Wallet')">
+                        <div class="payment-icon">👛</div>
+                        <div class="payment-info">
+                            <h4>Digital Wallet</h4>
+                            <p>Paytm, Amazon Pay</p>
+                        </div>
+                    </div>
+                </div>
+                <button class="checkout-btn" style="background: var(--gray);" onclick="closeModal()">
+                    Cancel
+                </button>
+            `;
+            
+            showNotification('🎉 Thank you for your order!');
+        }
+
+        // Initialize
+        renderMenu();
+    </script>
+</body>
+</html>
